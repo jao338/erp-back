@@ -9,10 +9,12 @@ class ClientResource extends JsonResource {
     public function toArray($request): array
     {
         return [
-            'nome'              => $this->name,
-            'documento'         => $this->cpf,
-            'email'             => $this->email,
-            'telefone'          => $this->telephone,
+            'tipo'              => $this->person->person_type,
+            'nome'              => $this->person->name,
+            'cpf'               => $this->person->cpf,
+            'cnpj'              => $this->person->cnpj,
+            'email'             => $this->person->email,
+            'telefone'          => $this->person->telephone,
             'criado_em'         => $this->created_at,
             'atualizado_em'     => $this->updated_at,
             'uuid'              => $this->uuid,

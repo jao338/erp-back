@@ -44,7 +44,6 @@ Route::group([
             ->names('suppliers');
 
         Route::apiResource('clients', ClientController::class)
-            ->only(['index', 'show'])
             ->names('clients');
 
         Route::apiResource('shopping', ShoppingController::class)
