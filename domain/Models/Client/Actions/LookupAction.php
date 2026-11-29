@@ -11,6 +11,10 @@ final readonly class LookupAction {
 
     public function handle(): Collection
     {
-        return $this->model->select('uuid as value', 'name as label')->get();
+        return $this->model
+            ->select('client.uuid as value', 'person.name as label')
+            ->join('person', 'person.id', '=', 'client.person_id')
+            ->where('client.active', true)
+            ->get();
     }
 }
