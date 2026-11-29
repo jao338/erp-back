@@ -16,9 +16,8 @@ final readonly class UpdateAction
 
         return DB::transaction(function () use ($uuid, $dto): bool {
             $supplier = $this->model->with('person')->where('uuid', $uuid)->firstOrFail();
-            $supplier->person->update($dto->toPersonArray());
 
-            return $supplier->update($dto->toSupplierArray($supplier->person_id));
+            return $supplier->person->update($dto->toPersonArray());
         });
     }
 }
