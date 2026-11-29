@@ -18,7 +18,7 @@ class VerifyIfIsCNPJRule implements ValidationRule
             return;
         }
 
-        if (!is_string($value) || !isCNPJ($value)) {
+        if (!isCNPJ($value)) {
             $fail('O campo :attribute deve conter um CNPJ válido.');
         }
     }
