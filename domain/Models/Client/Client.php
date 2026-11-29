@@ -3,9 +3,11 @@
 namespace ERP\Models\Client;
 
 use ERP\Models\Sale\Sale;
+use ERP\Models\Person\Person;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Str;
 
 class Client extends Model {
@@ -18,14 +20,14 @@ class Client extends Model {
     public $incrementing    = true;
     public $timestamps      = true;
 
-    protected $casts  = [];
+    protected $casts  = [
+        'active' => 'boolean',
+    ];
 
     protected $fillable = [
         'uuid',
-        'name',
-        'cpf',
-        'email',
-        'telephone',
+        'person_id',
+        'active',
     ];
 
     public function getRouteKeyName(): string
@@ -36,6 +38,11 @@ class Client extends Model {
     public function sale(): HasMany
     {
         return $this->hasMany(Sale::class);
+    }
+
+    public function person(): BelongsTo
+    {
+        return $this->belongsTo(Person::class);
     }
 
     protected static function newFactory()
