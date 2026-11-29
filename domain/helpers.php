@@ -55,62 +55,99 @@ function isCPF($cpf = null)
     return true;
 }
 
-function isCNPJ($cnpj)
+/**
+ * Valida um CNPJ alfanumérico conforme a regra da Receita Federal. Passa a valer a partir de Julho de 2026
+ *
+ * Remove caracteres não alfanuméricos, verifica a estrutura do CNPJ
+ * e recalcula os dois dígitos verificadores para confirmar sua validade.
+ *
+ * @param string $cnpj CNPJ a ser validado.
+ *
+ * @return bool Retorna true se o CNPJ for válido; caso contrário, false.
+ */
+function isCNPJ($cnpj): bool
 {
-    $cnpj = preg_replace('/[^\d]/', '', $cnpj);
+    $cnpj = strtoupper($cnpj);
 
-    if (strlen($cnpj) !== 14) {
+    $cnpj = preg_replace('/[^A-Z0-9]/', '', $cnpj);
+
+    if (strlen($cnpj) != 14) {
         return false;
     }
 
-    if (preg_match('/(\d)\1{13}/', $cnpj)) {
+    if (!preg_match('/^[A-Z0-9]{12}[0-9]{2}$/', $cnpj)) {
         return false;
     }
 
-    $cnpj_original = $cnpj;
-    $primeiros_numeros_cnpj = substr($cnpj, 0, 12);
+    $base = substr($cnpj, 0, 12);
 
-    $primeiro_calculo = multiplica_cnpj($primeiros_numeros_cnpj);
-    $primeiro_digito = ($primeiro_calculo % 11) < 2 ? 0 : 11 - ($primeiro_calculo % 11);
-    $primeiros_numeros_cnpj .= $primeiro_digito;
+    $decimoTerceiroDigito = retornaDigitoVerificadorCNPJ($base);
 
-    $segundo_calculo = multiplica_cnpj($primeiros_numeros_cnpj, 6);
-    $segundo_digito  = ($segundo_calculo % 11) < 2 ? 0 : 11 - ($segundo_calculo % 11);
+    $decimoQuartoDigito = retornaDigitoVerificadorCNPJ($base . $decimoTerceiroDigito);
 
-    $cnpj = $primeiros_numeros_cnpj . $segundo_digito;
-
-    return $cnpj === $cnpj_original;
+    return $cnpj === ($base . $decimoTerceiroDigito . $decimoQuartoDigito);
 }
 
 /**
- * Multiplicação do CNPJ
+ * Calcula um dígito verificador do CNPJ.
  *
- * @param string $cnpj Os digitos do CNPJ
- * @param int    $posicoes A posição que vai iniciar a regressão
- * @return int O
+ * Quando recebe os 12 primeiros caracteres do CNPJ, calcula o 13º dígito.
+ * Quando recebe os 13 primeiros caracteres (incluindo o 13º dígito),
+ * calcula o 14º dígito.
  *
+ * O cálculo utiliza a tabela de pesos definida pela Receita Federal.
+ *
+ * @param string $valor Base utilizada no cálculo (12 ou 13 caracteres).
+ *
+ * @return int Dígito verificador calculado.
  */
-function multiplica_cnpj($cnpj, $posicao = 5)
+function retornaDigitoVerificadorCNPJ($valor): int
 {
-    // Variável para o cálculo
-    $calculo = 0;
+    $lista_peso_digito_13 = [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
+    $lista_peso_digito_14 = [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
 
-    // Laço para percorrer os item do cnpj
-    for ($i = 0; $i < strlen($cnpj); $i++) {
-        // Cálculo mais posição do CNPJ * a posição
-        $calculo = $calculo + ($cnpj[$i] * $posicao);
+    // Quando recebe o décimo segundo, usa a primeira lista de pesos e calcula o primeiro dígito verificador.
+    // Quando recebe o décimo terceiro, usa a segunda lista de pesos e calcula o segundo dígito verificador.
+    $pesos = strlen($valor) == 12 ? $lista_peso_digito_13 : $lista_peso_digito_14;
 
-        // Decrementa a posição a cada volta do laço
-        $posicao--;
+    $soma = 0;
 
-        // Se a posição for menor que 2, ela se torna 9
-        if ($posicao < 2) {
-            $posicao = 9;
-        }
+    //  Calcula cada dígito, multiplica peso por valor da tabela ASCII.
+    //  Soma cada o resultado de cada dígito.
+    for ($i = 0; $i < strlen($valor); $i++) {
+        $soma += retornaValorAscii($valor[$i]) * $pesos[$i];
     }
 
-    // Retorna o cálculo
-    return $calculo;
+    //  Se o resto for igual a 1 ou 0, o dígito vefificador é o próprio 0
+    //  Se o resto for maior que 2, o dígito verificador é 11 - resto
+    $resto = $soma % 11;
+
+    return $resto < 2
+        ? 0
+        : 11 - $resto;
+}
+
+/**
+ * Converte um caractere alfanumérico para o valor utilizado
+ * no algoritmo oficial do CNPJ.
+ *
+ * A Receita Federal utiliza o valor ASCII do caractere
+ * subtraído de 48.
+ *
+ * Exemplos:
+ * - '0' => 0
+ * - '9' => 9
+ * - ......
+ * - 'A' => 17
+ *
+ * @param string $char Caractere a ser convertido.
+ *
+ * @return int Valor numérico utilizado no cálculo.
+ */
+function retornaValorAscii($char): int
+{
+    //  A receita usa os valores da tabela ASCII subtraindo 48
+    return ord($char) - 48;
 }
 
 
