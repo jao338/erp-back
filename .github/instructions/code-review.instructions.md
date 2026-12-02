@@ -1,5 +1,5 @@
 ---
-applyTo: "**"
+applyTo: "**/*.php"
 ---
 
 # Instruções para Code Review
