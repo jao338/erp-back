@@ -24,7 +24,12 @@ final readonly class MakeFirstAccessAction {
         $user = $this->model->where('email', $data['email'])->first();
 
         throw_if(
-            $user && $user->verify_at,
+            !$user,
+            new ERPException(__('messages.not_found'), 404),
+        );
+
+        throw_if(
+            $user->verify_at,
             new ERPException(__('messages.user_verified'), 409),
         );
 
