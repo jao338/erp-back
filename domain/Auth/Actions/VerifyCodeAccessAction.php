@@ -30,9 +30,7 @@ final readonly class VerifyCodeAccessAction {
         );
 
         if ($otp->attempts >= 5) {
-            $otp->increment('attempts');
-
-            $user->update(['blocked' => TRUE]);
+            $user->update(['blocked' => true]);
 
             throw new ERPException(
                 __('messages.too_many_attempts'),
@@ -42,6 +40,15 @@ final readonly class VerifyCodeAccessAction {
 
         if (!Hash::check((string) $data['code'], $otp->code)) {
             $otp->increment('attempts');
+
+            if ($otp->attempts >= 5) {
+                $user->update(['blocked' => true]);
+
+                throw new ERPException(
+                    __('messages.too_many_attempts'),
+                    409,
+                );
+            }
 
             throw new ERPException(
                 __('messages.code_not_match'),
