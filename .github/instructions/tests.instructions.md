@@ -1,3 +1,7 @@
+---
+applyTo: "tests/**/*.php"
+---
+
 # Instruções para criação dos testes do backend ERP
 
 ## 1. Objetivo
