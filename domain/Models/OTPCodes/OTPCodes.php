@@ -19,6 +19,7 @@ class OTPCodes extends Model {
 
     protected $casts = [
         'id'         => 'integer',
+        'attempts'   => 'integer',
         'expires_at' => 'datetime: Y-m-d H:i',
         'used_at'    => 'datetime'
     ];
