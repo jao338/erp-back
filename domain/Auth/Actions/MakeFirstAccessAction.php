@@ -29,6 +29,11 @@ final readonly class MakeFirstAccessAction {
         );
 
         throw_if(
+            $user->blocked,
+            new ERPException(__('messages.too_many_attempts'), 409),
+        );
+
+        throw_if(
             $user->verify_at,
             new ERPException(__('messages.user_verified'), 409),
         );
