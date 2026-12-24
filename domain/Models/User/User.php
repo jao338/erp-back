@@ -23,6 +23,7 @@ class User extends Authenticatable {
     protected $casts = [
         'id'        => 'integer',
         'verify_at' => 'datetime',
+        'blocked'   => 'boolean',
     ];
 
     protected $fillable = [
@@ -31,6 +32,7 @@ class User extends Authenticatable {
         'email',
         'password',
         'verify_at',
+        'blocked',
     ];
 
     protected $hidden = [
